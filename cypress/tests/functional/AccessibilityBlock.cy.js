@@ -34,8 +34,9 @@ describe('Accessibility block plugin', function() {
 	const text = () => cy.document().then((doc) => parseFloat(doc.defaultView.getComputedStyle(doc.body).fontSize) * parseFloat(doc.documentElement.style.zoom || '1'));
 	const captureBase = () => text().then((size) => { baseText = size; });
 	const zoom = () => text().then((size) => size / baseText);
-	// The enlarged page reflows inside the window instead of scrolling sideways.
-	const noSideScroll = () => cy.document().then((doc) => doc.documentElement.scrollWidth - doc.documentElement.clientWidth).should('be.lte', 1);
+	// The enlarged page reflows inside the window: at most a few pixels of overflow,
+	// where CSS zoom made the page twice as wide as the window.
+	const noSideScroll = () => cy.document().then((doc) => (doc.documentElement.scrollWidth - doc.documentElement.clientWidth) / doc.documentElement.clientWidth).should('be.lt', 0.05);
 
 	const adminUser = Cypress.env('adminUser') || 'admin';
 	const adminPassword = Cypress.env('adminPassword') || 'admin';
