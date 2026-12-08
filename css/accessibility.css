@@ -60,8 +60,10 @@ html.ojsbr-a11y-contrast body {
 	background: #000 !important;
 	color: #fff !important;
 }
+/* Solid black rather than transparent: dropdown menus, sticky headers and dialogs
+ * must keep covering the content underneath them. */
 html.ojsbr-a11y-contrast * {
-	background-color: transparent !important;
+	background-color: #000 !important;
 	color: #fff !important;
 	border-color: #fff !important;
 	box-shadow: none !important;
@@ -73,7 +75,9 @@ html.ojsbr-a11y-contrast a * {
 	text-decoration: underline !important;
 }
 html.ojsbr-a11y-contrast a:hover,
-html.ojsbr-a11y-contrast a:focus {
+html.ojsbr-a11y-contrast a:focus,
+html.ojsbr-a11y-contrast a:hover *,
+html.ojsbr-a11y-contrast a:focus * {
 	color: #000 !important;
 	background: #ffff00 !important;
 }

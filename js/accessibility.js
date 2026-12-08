@@ -31,8 +31,67 @@
 		return z;
 	}
 
+	// Zoom scales the root font size (and the body's, kept in proportion), so a theme
+	// that sizes text and spacing in rem or em, like the default theme, reflows the
+	// enlarged page inside the window instead of growing it sideways. A theme whose text
+	// does not follow (sizes fixed in px) gets CSS zoom instead.
+	var base = null;
+	var SAMPLE = "h1, h2, h3, h4, p, li, a, td, label";
+
+	function sample() {
+		var list = document.querySelectorAll(SAMPLE), out = [];
+		for (var i = 0; i < list.length && out.length < 200; i++) {
+			if (list[i].closest(".block_accessibility")) { continue; }
+			out.push(list[i]);
+		}
+		return out;
+	}
+
+	function clearZoom() {
+		var html = document.documentElement;
+		html.style.zoom = "";
+		html.style.fontSize = "";
+		if (document.body) { document.body.style.fontSize = ""; }
+	}
+
+	function measure() {
+		clearZoom();
+		var els = sample(), sizes = [];
+		for (var i = 0; i < els.length; i++) {
+			sizes.push(parseFloat(window.getComputedStyle(els[i]).fontSize) || 0);
+		}
+		base = {
+			root: parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16,
+			body: document.body ? parseFloat(window.getComputedStyle(document.body).fontSize) : 0,
+			els: els,
+			sizes: sizes
+		};
+	}
+
+	// Share of the sampled text that actually grew with the root font size.
+	function grown(factor) {
+		var n = 0;
+		for (var i = 0; i < base.els.length; i++) {
+			var now = parseFloat(window.getComputedStyle(base.els[i]).fontSize) || 0;
+			if (base.sizes[i] && now > base.sizes[i] * (1 + (factor - 1) / 2)) { n++; }
+		}
+		return base.els.length ? n / base.els.length : 1;
+	}
+
 	function applyZoom(z) {
-		document.documentElement.style.zoom = (z / 100);
+		if (base === null) { measure(); }
+		clearZoom();
+		if (z !== DEFAULT) {
+			var html = document.documentElement, factor = z / 100;
+			html.style.fontSize = (base.root * factor) + "px";
+			if (document.body && base.body) {
+				document.body.style.fontSize = (base.body / base.root) + "rem";
+			}
+			if (grown(factor) < 0.5) {
+				clearZoom();
+				html.style.zoom = factor;
+			}
+		}
 		store(ZOOM_KEY, z);
 	}
 
