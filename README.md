@@ -1,10 +1,10 @@
 # Accessibility Block (Zoom & Contrast) — OJS plugin
 
 [![OJS](https://img.shields.io/badge/OJS-3.3%20%7C%203.4%20%7C%203.5-brightgreen)](https://pkp.sfu.ca/ojs/)
-[![Version](https://img.shields.io/badge/version-3.0.0.0-blue)](version.xml)
+[![Version](https://img.shields.io/badge/version-3.0.0.1-blue)](version.xml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-lightgrey)](LICENSE)
 
-**⬇️ Install package:** [OJS 3.5](https://github.com/OJSBR/accessibility/releases/download/5.0.0.0/accessibility-5.0.0.0.tar.gz) · [OJS 3.4](https://github.com/OJSBR/accessibility/releases/download/4.0.0.0/accessibility-4.0.0.0.tar.gz) · [OJS 3.3](https://github.com/OJSBR/accessibility/releases/download/3.0.0.0/accessibility-3.0.0.0.tar.gz) — or browse all [Releases](../../releases).
+**⬇️ Install package:** [OJS 3.5](https://github.com/OJSBR/accessibility/releases/download/5.0.0.1/accessibility-5.0.0.1.tar.gz) · [OJS 3.4](https://github.com/OJSBR/accessibility/releases/download/4.0.0.1/accessibility-4.0.0.1.tar.gz) · [OJS 3.3](https://github.com/OJSBR/accessibility/releases/download/3.0.0.1/accessibility-3.0.0.1.tar.gz) — or browse all [Releases](../../releases).
 
 > **This is the `stable-3_3_0` branch (OJS 3.3).** For OJS 3.5 use the
 > [`stable-3_5_0`](../../tree/stable-3_5_0) branch.
@@ -21,9 +21,9 @@ that **persist across pages**.
 
 | OJS version | Branch | Plugin release |
 |-------------|--------|----------------|
-| OJS 3.5.x   | [`stable-3_5_0`](../../tree/stable-3_5_0) *(default)* | 5.0.0.0 |
-| OJS 3.4.x   | [`stable-3_4_0`](../../tree/stable-3_4_0) | 4.0.0.0 |
-| OJS 3.3.x   | [`stable-3_3_0`](../../tree/stable-3_3_0) | 3.0.0.0 |
+| OJS 3.5.x   | [`stable-3_5_0`](../../tree/stable-3_5_0) *(default)* | 5.0.0.1 |
+| OJS 3.4.x   | [`stable-3_4_0`](../../tree/stable-3_4_0) | 4.0.0.1 |
+| OJS 3.3.x   | [`stable-3_3_0`](../../tree/stable-3_3_0) | 3.0.0.1 |
 
 The three branches behave the same. The locale folders follow each OJS line: OJS 3.5 uses the
 short codes (`fr`, `pt`, `nb_NO`, `sr_Latn`, `zh_Hans`), OJS 3.4 the codes `fr_FR`, `pt_PT`, `nb`,
@@ -39,10 +39,12 @@ reader on their own.
 
 ## What it does
 
-- **Zoom in / out** — scales the whole page in 10% steps (100%–200%), so readers can enlarge
-  the text without the browser's own zoom.
+- **Zoom in / out** — enlarges text and spacing in 10% steps (100%–200%) by scaling the root
+  font size, so the page reflows inside the window, with no sideways scrolling, and the theme's
+  small-screen layout keeps working. Themes that size text in fixed px fall back to CSS zoom.
 - **High contrast** — toggles a high-contrast theme (black background, white text, yellow
-  links) over the entire site for low-vision readers.
+  links) over the entire site for low-vision readers. Backgrounds are solid black, so dropdown
+  menus and sticky headers keep covering the content below them.
 - **Reset** — returns zoom and contrast to their defaults in one click.
 - **Persistent** — the reader's choices are stored in `localStorage` and re-applied on every
   page that shows the block, until reset. Pages without the block are left alone, so a reader
@@ -71,7 +73,9 @@ reader on their own.
   other asset. Blocks are loaded while the sidebar is rendered, after the page head, so the
   script is queued with `addJavaScript` (printed at the end of the page) and the stylesheet is
   linked from the block itself.
-- **Zoom** sets `document.documentElement.style.zoom`; **contrast** toggles a
+- **Zoom** scales the root font size (and the body's, in proportion), so text and spacing sized
+  in rem or em grow and reflow; when the sampled page text does not grow (sizes fixed in px) it
+  falls back to `document.documentElement.style.zoom`. **Contrast** toggles a
   `html.ojsbr-a11y-contrast` class carrying the high-contrast rules. Both preferences are
   persisted in `localStorage`; storage blocked by the browser does not break the page.
 - The control buttons carry the active theme's button class, so they inherit the journal's
@@ -145,9 +149,9 @@ dependências externas, e com as preferências **persistindo entre as páginas**
 
 | Versão do OJS | Branch | Release do plugin |
 |---------------|--------|-------------------|
-| OJS 3.5.x     | [`stable-3_5_0`](../../tree/stable-3_5_0) *(padrão)* | 5.0.0.0 |
-| OJS 3.4.x     | [`stable-3_4_0`](../../tree/stable-3_4_0) | 4.0.0.0 |
-| OJS 3.3.x     | [`stable-3_3_0`](../../tree/stable-3_3_0) | 3.0.0.0 |
+| OJS 3.5.x     | [`stable-3_5_0`](../../tree/stable-3_5_0) *(padrão)* | 5.0.0.1 |
+| OJS 3.4.x     | [`stable-3_4_0`](../../tree/stable-3_4_0) | 4.0.0.1 |
+| OJS 3.3.x     | [`stable-3_3_0`](../../tree/stable-3_3_0) | 3.0.0.1 |
 
 As três branches se comportam igual. As pastas de idioma seguem cada linha do OJS: o 3.5 usa os
 códigos curtos (`fr`, `pt`, `nb_NO`, `sr_Latn`, `zh_Hans`), o 3.4 os códigos `fr_FR`, `pt_PT`,
@@ -162,10 +166,13 @@ raramente oferecem uma coisa ou outra.
 
 ### O que faz
 
-- **Aumentar / diminuir zoom** — amplia a página inteira em passos de 10% (100%–200%), para o
-  leitor aumentar o texto sem depender do zoom do navegador.
+- **Aumentar / diminuir zoom** — aumenta texto e espaçamentos em passos de 10% (100%–200%)
+  escalando a fonte raiz, então a página se reorganiza dentro da janela, sem rolagem lateral, e o
+  layout do tema para telas pequenas continua funcionando. Temas com texto fixo em px usam o zoom
+  do CSS.
 - **Alto contraste** — ativa um tema de alto contraste (fundo preto, texto branco, links
-  amarelos) sobre todo o site, para leitores com baixa visão.
+  amarelos) sobre todo o site, para leitores com baixa visão. Os fundos são pretos sólidos, então
+  menus suspensos e cabeçalhos fixos continuam cobrindo o conteúdo de baixo.
 - **Redefinir** — volta zoom e contraste ao padrão num clique.
 - **Persistente** — as escolhas do leitor ficam salvas em `localStorage` e são reaplicadas em
   cada página que mostra o bloco, até que ele redefina. Páginas sem o bloco ficam intactas, para
@@ -192,7 +199,9 @@ bom lugar para os controles de acessibilidade).
   Os blocos são carregados durante a renderização da barra lateral, depois do cabeçalho da
   página: o script entra pelo `addJavaScript` (impresso no fim da página) e a folha de estilos é
   ligada pelo próprio bloco.
-- O **zoom** define `document.documentElement.style.zoom`; o **contraste** alterna a classe
+- O **zoom** escala a fonte raiz (e a do body, na mesma proporção), então texto e espaçamentos
+  em rem ou em crescem e se reorganizam; quando o texto da página não cresce (tamanhos fixos em
+  px), usa `document.documentElement.style.zoom`. O **contraste** alterna a classe
   `html.ojsbr-a11y-contrast` com as regras de alto contraste. As duas preferências são salvas
   em `localStorage`; armazenamento bloqueado pelo navegador não quebra a página.
 - Os botões recebem a classe de botão do tema ativo, herdando a cor dinâmica da revista. Um

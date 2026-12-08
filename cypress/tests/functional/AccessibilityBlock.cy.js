@@ -25,10 +25,17 @@ describe('Accessibility block plugin', function() {
 	// A session cookie gets past an edge cache that serves anonymous pages.
 	const visit = (path) => cy.visit(url(path), {headers: {Cookie: 'OJSSID=cypress' + Date.now()}});
 	const control = (action) => cy.get('.block_accessibility [data-a11y-action="' + action + '"]');
-	// Once the page is zoomed, the Electron build Cypress ships (Chrome 118) hit-tests
-	// with unzoomed coordinates and reports the button as covered: click it directly.
+	// On a theme that falls back to CSS zoom, the Electron build Cypress ships (Chrome 118)
+	// hit-tests with unzoomed coordinates and reports the button as covered: click it directly.
 	const press = (action) => control(action).should('be.visible').click({force: true});
-	const zoom = () => cy.document().then((doc) => parseFloat(doc.documentElement.style.zoom || '1'));
+	// Zoom as the reader sees it: the body text size (root font scaling) times any CSS
+	// zoom fallback, against the size captured at 100%.
+	let baseText = null;
+	const text = () => cy.document().then((doc) => parseFloat(doc.defaultView.getComputedStyle(doc.body).fontSize) * parseFloat(doc.documentElement.style.zoom || '1'));
+	const captureBase = () => text().then((size) => { baseText = size; });
+	const zoom = () => text().then((size) => size / baseText);
+	// The enlarged page reflows inside the window instead of scrolling sideways.
+	const noSideScroll = () => cy.document().then((doc) => doc.documentElement.scrollWidth - doc.documentElement.clientWidth).should('be.lte', 1);
 
 	const adminUser = Cypress.env('adminUser') || 'admin';
 	const adminPassword = Cypress.env('adminPassword') || 'admin';
@@ -147,13 +154,15 @@ describe('Accessibility block plugin', function() {
 
 	it('Zooms within its limits and announces the level', function() {
 		visit(pagePath);
+		captureBase();
 		zoom().should('eq', 1);
 		press('zoom-out');
 		zoom().should('eq', 1);
 		for (let i = 0; i < 12; i++) {
 			press('zoom-in');
 		}
-		zoom().should('eq', 2);
+		zoom().should('be.closeTo', 2, 0.001);
+		noSideScroll();
 		cy.get('.block_accessibility .ojsbr-a11y-status').invoke('text').should('match', /200/);
 		press('zoom-out');
 		zoom().should('be.closeTo', 1.9, 0.001);
@@ -161,6 +170,7 @@ describe('Accessibility block plugin', function() {
 
 	it('Keeps high contrast and zoom on the next page, and resets both', function() {
 		visit(pagePath);
+		captureBase();
 		press('zoom-in');
 		press('contrast');
 		cy.get('html').should('have.class', 'ojsbr-a11y-contrast');
@@ -176,6 +186,14 @@ describe('Accessibility block plugin', function() {
 		press('reset');
 		cy.get('html').should('not.have.class', 'ojsbr-a11y-contrast');
 		control('contrast').should('have.attr', 'aria-pressed', 'false');
-		zoom().should('eq', 1);
+		zoom().should('be.closeTo', 1, 0.001);
+	});
+
+	it('Keeps dropdown menus opaque in high contrast', function() {
+		visit(pagePath);
+		press('contrast');
+		cy.get('html').should('have.class', 'ojsbr-a11y-contrast');
+		// Every element gets a solid background, so a menu still covers the page under it.
+		cy.get('.pkp_navigation_primary ul ul, .dropdown-menu, nav ul ul').first().should('have.css', 'background-color', 'rgb(0, 0, 0)');
 	});
 });
