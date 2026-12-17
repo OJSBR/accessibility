@@ -147,6 +147,11 @@ html.ojsbr-a11y-zoomed a {
 html.ojsbr-a11y-zoomed .btn {
 	white-space: normal;
 }
+/* The language menu link of Classic and Bootstrap 4 navbars is kept on one line
+ * by the theme: let it wrap too. */
+html.ojsbr-a11y-zoomed .nav-link.dropdown-toggle {
+	white-space: normal;
+}
 html.ojsbr-a11y-zoomed header nav,
 html.ojsbr-a11y-zoomed header ul {
 	flex-wrap: wrap;
