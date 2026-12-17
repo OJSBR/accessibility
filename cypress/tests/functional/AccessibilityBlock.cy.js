@@ -169,6 +169,32 @@ describe('Accessibility block plugin', function() {
 		zoom().should('be.closeTo', 1.9, 0.001);
 	});
 
+	it('Enlarges text that the theme fixes in px, and gives its size back', function() {
+		visit(pagePath);
+		// Text with a size of its own in px, like the headings, buttons and menus of
+		// Bootstrap 3, Health Sciences, Classic and Pragma.
+		cy.document().then((doc) => {
+			const p = doc.createElement('p');
+			p.id = 'a11y-fixed-text';
+			p.textContent = 'Fixed size';
+			p.style.fontSize = '14px';
+			(doc.querySelector('.pkp_structure_main, main') || doc.body).appendChild(p);
+		});
+		for (let i = 0; i < 10; i++) {
+			press('zoom-in');
+		}
+		cy.document().then((doc) => {
+			// A theme that falls back to CSS zoom enlarges everything already.
+			if (!doc.documentElement.style.zoom) {
+				cy.get('#a11y-fixed-text').should('have.css', 'font-size', '28px');
+			}
+		});
+		noSideScroll();
+		press('reset');
+		cy.get('#a11y-fixed-text').should('have.css', 'font-size', '14px');
+		cy.get('#a11y-fixed-text').invoke('attr', 'style').should('match', /font-size:\s*14px/);
+	});
+
 	it('Keeps high contrast and zoom on the next page, and resets both', function() {
 		visit(pagePath);
 		captureBase();
