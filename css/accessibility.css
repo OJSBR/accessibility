@@ -152,6 +152,12 @@ html.ojsbr-a11y-zoomed .btn {
 html.ojsbr-a11y-zoomed .nav-link.dropdown-toggle {
 	white-space: normal;
 }
+/* Bootstrap 3 gives the journal name a fixed height and line height in px: a long
+ * name would spill over the page below. */
+html.ojsbr-a11y-zoomed .navbar-brand {
+	height: auto;
+	line-height: 1.2;
+}
 html.ojsbr-a11y-zoomed header nav,
 html.ojsbr-a11y-zoomed header ul {
 	flex-wrap: wrap;
