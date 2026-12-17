@@ -33,10 +33,19 @@
 
 	// Zoom scales the root font size (and the body's, kept in proportion), so a theme
 	// that sizes text and spacing in rem or em, like the default theme, reflows the
-	// enlarged page inside the window instead of growing it sideways. A theme whose text
-	// does not follow (sizes fixed in px) gets CSS zoom instead.
+	// enlarged page inside the window instead of growing it sideways. Text that a theme
+	// fixes in px (Bootstrap 3 headings and buttons, menus in Health Sciences, Classic
+	// and Pragma) does not follow the root, so it gets its own size, scaled by the same
+	// factor. A theme whose text mostly does not follow gets CSS zoom instead.
 	var base = null;
+	var patched = [];
 	var SAMPLE = "h1, h2, h3, h4, p, li, a, td, label";
+	var SKIP = {SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, BR: 1, IMG: 1, SVG: 1, PATH: 1, IFRAME: 1, VIDEO: 1, CANVAS: 1};
+	var FIELDS = {INPUT: 1, SELECT: 1, TEXTAREA: 1, BUTTON: 1};
+
+	function px(el) {
+		return parseFloat(window.getComputedStyle(el).fontSize) || 0;
+	}
 
 	function sample() {
 		var list = document.querySelectorAll(SAMPLE), out = [];
@@ -47,42 +56,95 @@
 		return out;
 	}
 
+	// Every element that shows text of its own, hidden ones included (menus that
+	// open later), plus form fields.
+	function textElements() {
+		var all = document.body ? document.body.getElementsByTagName("*") : [], out = [];
+		for (var i = 0; i < all.length; i++) {
+			var el = all[i], tag = el.tagName.toUpperCase();
+			if (SKIP[tag]) { continue; }
+			if (FIELDS[tag]) { out.push(el); continue; }
+			for (var n = el.firstChild; n; n = n.nextSibling) {
+				if (n.nodeType === 3 && n.nodeValue.trim()) { out.push(el); break; }
+			}
+		}
+		return out;
+	}
+
 	function clearZoom() {
 		var html = document.documentElement;
 		html.style.zoom = "";
 		html.style.fontSize = "";
 		if (document.body) { document.body.style.fontSize = ""; }
+		// Give back any font size of the page's own that was overridden.
+		for (var i = 0; i < patched.length; i++) {
+			var p = patched[i];
+			if (p.value) {
+				p.el.style.setProperty("font-size", p.value, p.priority);
+			} else {
+				p.el.style.removeProperty("font-size");
+			}
+		}
+		patched = [];
 	}
 
 	function measure() {
 		clearZoom();
-		var els = sample(), sizes = [];
-		for (var i = 0; i < els.length; i++) {
-			sizes.push(parseFloat(window.getComputedStyle(els[i]).fontSize) || 0);
-		}
+		var els = sample(), sizes = [], text = textElements(), textSizes = [], i;
+		for (i = 0; i < els.length; i++) { sizes.push(px(els[i])); }
+		for (i = 0; i < text.length; i++) { textSizes.push(px(text[i])); }
 		base = {
 			root: parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16,
-			body: document.body ? parseFloat(window.getComputedStyle(document.body).fontSize) : 0,
+			body: document.body ? px(document.body) : 0,
 			els: els,
-			sizes: sizes
+			sizes: sizes,
+			text: text,
+			textSizes: textSizes
 		};
+	}
+
+	function hasGrown(before, now, factor) {
+		return now > before * (1 + (factor - 1) / 2);
 	}
 
 	// Share of the sampled text that actually grew with the root font size.
 	function grown(factor) {
 		var n = 0;
 		for (var i = 0; i < base.els.length; i++) {
-			var now = parseFloat(window.getComputedStyle(base.els[i]).fontSize) || 0;
-			if (base.sizes[i] && now > base.sizes[i] * (1 + (factor - 1) / 2)) { n++; }
+			if (base.sizes[i] && hasGrown(base.sizes[i], px(base.els[i]), factor)) { n++; }
 		}
 		return base.els.length ? n / base.els.length : 1;
 	}
 
+	// Text that stayed at its size gets the size it should have. All sizes are read
+	// before any is written, so the page is restyled once.
+	function scaleFixedText(factor) {
+		var now = [], i;
+		for (i = 0; i < base.text.length; i++) { now.push(px(base.text[i])); }
+		for (i = 0; i < base.text.length; i++) {
+			var el = base.text[i], was = base.textSizes[i];
+			if (!was || hasGrown(was, now[i], factor)) { continue; }
+			patched.push({
+				el: el,
+				value: el.style.getPropertyValue("font-size"),
+				priority: el.style.getPropertyPriority("font-size")
+			});
+			el.style.setProperty("font-size", (was * factor) + "px", "important");
+		}
+	}
+
 	function applyZoom(z) {
+		var html = document.documentElement;
+		if (base === null && z === DEFAULT) {
+			// Nothing to undo on a page that was never zoomed.
+			html.classList.remove("ojsbr-a11y-zoomed");
+			store(ZOOM_KEY, z);
+			return;
+		}
 		if (base === null) { measure(); }
 		clearZoom();
 		if (z !== DEFAULT) {
-			var html = document.documentElement, factor = z / 100;
+			var factor = z / 100;
 			html.style.fontSize = (base.root * factor) + "px";
 			if (document.body && base.body) {
 				document.body.style.fontSize = (base.body / base.root) + "rem";
@@ -90,8 +152,11 @@
 			if (grown(factor) < 0.5) {
 				clearZoom();
 				html.style.zoom = factor;
+			} else {
+				scaleFixedText(factor);
 			}
 		}
+		html.classList.toggle("ojsbr-a11y-zoomed", z !== DEFAULT);
 		store(ZOOM_KEY, z);
 	}
 

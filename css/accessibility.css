@@ -12,8 +12,14 @@
 	flex-wrap: wrap;
 	gap: 6px;
 }
-.block_accessibility .ojsbr-a11y-btn {
+/* The four buttons come in two pairs: one row of four, or two rows of two. */
+.block_accessibility .ojsbr-a11y-pair {
+	display: flex;
 	flex: 1 1 auto;
+	gap: 6px;
+}
+.block_accessibility .ojsbr-a11y-btn {
+	flex: 1 1 0;
 	min-width: 40px;
 	min-height: 40px;
 	padding: 8px 10px;
@@ -96,4 +102,58 @@ html.ojsbr-a11y-contrast .block_accessibility .ojsbr-a11y-btn[aria-pressed="true
 }
 html.ojsbr-a11y-contrast img {
 	background: #fff !important;
+}
+/* Pseudo-elements are not reached by the rule above: a gradient that fades out a
+ * long text (Health Sciences issue description) would cover it with a white bar. */
+html.ojsbr-a11y-contrast *::before,
+html.ojsbr-a11y-contrast *::after {
+	background-image: none !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+}
+/* The ROR logo next to an affiliation has dark lettering: give it a light ground,
+ * like images. */
+html.ojsbr-a11y-contrast a[href*="ror.org"] svg {
+	background-color: #fff !important;
+}
+/* Bootstrap 3 draws the dropdown caret with borders: keep its sides transparent,
+ * or it becomes a white square. */
+html.ojsbr-a11y-contrast .caret {
+	border-left-color: transparent !important;
+	border-right-color: transparent !important;
+}
+/* Mobile menu buttons draw their three lines with backgrounds, which the rule above
+ * turns black: Bootstrap 3 (.icon-bar), Immersion and Pragma (.hamburger__icon),
+ * Bootstrap 4 and 5 themes such as Health Sciences (.navbar-toggler-icon). */
+html.ojsbr-a11y-contrast .icon-bar,
+html.ojsbr-a11y-contrast .hamburger__icon,
+html.ojsbr-a11y-contrast .hamburger__icon::before,
+html.ojsbr-a11y-contrast .hamburger__icon::after {
+	background-color: #fff !important;
+}
+html.ojsbr-a11y-contrast .navbar-toggler-icon {
+	background-color: transparent !important;
+	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23fff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+/* Enlarged text: long links (a DOI, a URL), button labels and header link lists wrap
+ * instead of pushing the page sideways on a phone. */
+html.ojsbr-a11y-zoomed body {
+	overflow-wrap: break-word;
+}
+html.ojsbr-a11y-zoomed a {
+	overflow-wrap: anywhere;
+}
+html.ojsbr-a11y-zoomed .btn {
+	white-space: normal;
+}
+html.ojsbr-a11y-zoomed header nav,
+html.ojsbr-a11y-zoomed header ul {
+	flex-wrap: wrap;
+}
+/* Immersion and Pragma give their menu button a fixed height in px around a line
+ * of text: let it follow, so the three lines stay inside the button. */
+html.ojsbr-a11y-zoomed .hamburger {
+	height: auto;
+	line-height: 0;
 }
