@@ -114,19 +114,19 @@ reader on their own.
 
 ## Tested themes
 
-Checked by eye and with automated page checks on OJS 3.5.0.7 with the PKP themes below, at
+Checked by eye and with automated page checks on OJS 3.3.0.25 with the PKP themes below, at
 1366&times;900 and 375&times;812, on the home page, an article and the archive: zoom at 150% and 200%
 (all text grows, no sideways scrolling), high contrast, and high contrast with the menu open.
 
 | Theme | Version |
 |---|---|
-| Default | OJS 3.5.0.7 |
-| Default Manuscript | 1.0.5.2 |
-| Bootstrap 3 | 3.5.0.1 |
-| Classic | 1.1.3.2 |
-| Health Sciences | 1.1.3.2 |
-| Immersion | 1.1.3.3 |
-| Pragma | 1.1.3.2 |
+| Default | OJS 3.3.0.25 |
+| Default Manuscript | 1.0.3.2 |
+| Bootstrap 3 | 3.2.0.7 |
+| Classic | 1.1.1.1 |
+| Health Sciences | 1.1.1.1 |
+| Immersion | 1.1.1.1 |
+| Pragma | 1.1.1.1 |
 
 On narrow columns at 200% a long word can break across lines (e.g. a sidebar title in
 Bootstrap 3), which is how the page avoids sideways scrolling.
@@ -253,19 +253,19 @@ no pacote de release.
 
 ### Temas testados
 
-Conferido na tela e com verificações automáticas no OJS 3.5.0.7 com os temas da PKP abaixo, em
+Conferido na tela e com verificações automáticas no OJS 3.3.0.25 com os temas da PKP abaixo, em
 1366&times;900 e 375&times;812, na página inicial, num artigo e no arquivo: zoom de 150% e 200% (todo o
 texto cresce, sem rolagem lateral), alto contraste e alto contraste com o menu aberto.
 
 | Tema | Versão |
 |---|---|
-| Default | OJS 3.5.0.7 |
-| Default Manuscript | 1.0.5.2 |
-| Bootstrap 3 | 3.5.0.1 |
-| Classic | 1.1.3.2 |
-| Health Sciences | 1.1.3.2 |
-| Immersion | 1.1.3.3 |
-| Pragma | 1.1.3.2 |
+| Default | OJS 3.3.0.25 |
+| Default Manuscript | 1.0.3.2 |
+| Bootstrap 3 | 3.2.0.7 |
+| Classic | 1.1.1.1 |
+| Health Sciences | 1.1.1.1 |
+| Immersion | 1.1.1.1 |
+| Pragma | 1.1.1.1 |
 
 Em colunas estreitas, a 200% uma palavra longa pode quebrar entre linhas (por exemplo um título
 da barra lateral no Bootstrap 3): é assim que a página evita a rolagem lateral.
